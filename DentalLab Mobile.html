@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DentalLab Mobile — Companion App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="mockData.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: oklch(14% 0.02 240); font-family: 'DM Sans', sans-serif; -webkit-font-smoothing: antialiased; }
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+  button { font-family: inherit; }
+  input, textarea { font-family: inherit; }
+</style>
+</head>
+<body>
+<script type="text/babel">
+
+// iOS.jsx — Simplified iOS 26 (Liquid Glass) device frame
+// Based on the iOS 26 UI Kit + Figma status bar spec. No assets, no deps.
+// Exports: IOSDevice, IOSStatusBar, IOSNavBar, IOSGlassPill, IOSList, IOSListRow, IOSKeyboard
+
+// ─────────────────────────────────────────────────────────────
+// Status bar
+// ─────────────────────────────────────────────────────────────
+function IOSStatusBar({ dark = false, time = '9:41' }) {
+  const c = dark ? '#fff' : '#000';
+  return (
+    <div style={{
+      display: 'flex', gap: 154, alignItems: 'center', justifyContent: 'center',
+      padding: '21px 24px 19px', boxSizing: 'border-box',
+      position: 'relative', zIndex: 20, width: '100%',
+    }}>
+      <div style={{ flex: 1, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 1.5 }}>
+        <span style={{
+          fontFamily: '-apple-system, "SF Pro", system-ui', fontWeight: 590,
+          fontSize: 17, lineHeight: '22px', color: c,
+        }}>{time}</span>
+      </div>
+      <div style={{ flex: 1, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, paddingTop: 1, paddingRight: 1 }}>
+        <svg width="19" height="12" viewBox="0 0 19 12">
+          <rect x="0" y="7.5" width="3.2" height="4.5" rx="0.7" fill={c}/>
+          <rect x="4.8" y="5" width="3.2" height="7" rx="0.7" fill={c}/>
+          <rect x="9.6" y="2.5" width="3.2" height="9.5" rx="0.7" fill={c}/>
+          <rect x="14.4" y="0" width="3.2" height="12" rx="0.7" fill={c}/>
+        </svg>
+        <svg width="17" height="12" viewBox="0 0 17 12">
+          <path d="M8.5 3.2C10.8 3.2 12.9 4.1 14.4 5.6L15.5 4.5C13.7 2.7 11.2 1.5 8.5 1.5C5.8 1.5 3.3 2.7 1.5 4.5L2.6 5.6C4.1 4.1 6.2 3.2 8.5 3.2Z" fill={c}/>
+          <path d="M8.5 6.8C9.9 6.8 11.1 7.3 12 8.2L13.1 7.1C11.8 5.9 10.2 5.1 8.5 5.1C6.8 5.1 5.2 5.9 3.9 7.1L5 8.2C5.9 7.3 7.1 6.8 8.5 6.8Z" fill={c}/>
+          <circle cx="8.5" cy="10.5" r="1.5" fill={c}/>
+        </svg>
+        <svg width="27" height="13" viewBox="0 0 27 13">
+          <rect x="0.5" y="0.5" width="23" height="12" rx="3.5" stroke={c} strokeOpacity="0.35" fill="none"/>
+          <rect x="2" y="2" width="20" height="9" rx="2" fill={c}/>
+          <path d="M25 4.5V8.5C25.8 8.2 26.5 7.2 26.5 6.5C26.5 5.8 25.8 4.8 25 4.5Z" fill={c} fillOpacity="0.4"/>
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Liquid glass pill — blur + tint + shine
+// ─────────────────────────────────────────────────────────────
+function IOSGlassPill({ children, dark = false, style = {} }) {
+  return (
+    <div style={{
+      height: 44, minWidth: 44, borderRadius: 9999,
+      position: 'relative', overflow: 'hidden',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      boxShadow: dark
+        ? '0 2px 6px rgba(0,0,0,0.35), 0 6px 16px rgba(0,0,0,0.2)'
+        : '0 1px 3px rgba(0,0,0,0.07), 0 3px 10px rgba(0,0,0,0.06)',
+      ...style,
+    }}>
+      {/* blur + tint */}
+      <div style={{
+        position: 'absolute', inset: 0, borderRadius: 9999,
+        backdropFilter: 'blur(12px) saturate(180%)',
+        WebkitBackdropFilter: 'blur(12px) saturate(180%)',
+        background: dark ? 'rgba(120,120,128,0.28)' : 'rgba(255,255,255,0.5)',
+      }} />
+      {/* shine */}
+      <div style={{
+        position: 'absolute', inset: 0, borderRadius: 9999,
+        boxShadow: dark
+          ? 'inset 1.5px 1.5px 1px rgba(255,255,255,0.15), inset -1px -1px 1px rgba(255,255,255,0.08)'
+          : 'inset 1.5px 1.5px 1px rgba(255,255,255,0.7), inset -1px -1px 1px rgba(255,255,255,0.4)',
+        border: dark ? '0.5px solid rgba(255,255,255,0.15)' : '0.5px solid rgba(0,0,0,0.06)',
+      }} />
+      <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', padding: '0 4px' }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Navigation bar — glass pills + large title
+// ─────────────────────────────────────────────────────────────
+function IOSNavBar({ title = 'Title', dark = false, trailingIcon = true }) {
+  const muted = dark ? 'rgba(255,255,255,0.6)' : '#404040';
+  const text = dark ? '#fff' : '#000';
+  const pillIcon = (content) => (
+    <IOSGlassPill dark={dark}>
+      <div style={{ width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        {content}
+      </div>
+    </IOSGlassPill>
+  );
+  return (
+    <div style={{
+      display: 'flex', flexDirection: 'column', gap: 10,
+      paddingTop: 62, paddingBottom: 10, position: 'relative', zIndex: 5,
+    }}>
+      <div style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        padding: '0 16px',
+      }}>
+        {/* back chevron */}
+        {pillIcon(
+          <svg width="12" height="20" viewBox="0 0 12 20" fill="none" style={{ marginLeft: -1 }}>
+            <path d="M10 2L2 10l8 8" stroke={muted} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        )}
+        {/* trailing ellipsis */}
+        {trailingIcon && pillIcon(
+          <svg width="22" height="6" viewBox="0 0 22 6">
+            <circle cx="3" cy="3" r="2.5" fill={muted}/>
+            <circle cx="11" cy="3" r="2.5" fill={muted}/>
+            <circle cx="19" cy="3" r="2.5" fill={muted}/>
+          </svg>
+        )}
+      </div>
+      {/* large title */}
+      <div style={{
+        padding: '0 16px',
+        fontFamily: '-apple-system, system-ui',
+        fontSize: 34, fontWeight: 700, lineHeight: '41px',
+        color: text, letterSpacing: 0.4,
+      }}>{title}</div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Grouped list (inset card, r:26) + row (52px)
+// ─────────────────────────────────────────────────────────────
+function IOSListRow({ title, detail, icon, chevron = true, isLast = false, dark = false }) {
+  const text = dark ? '#fff' : '#000';
+  const sec = dark ? 'rgba(235,235,245,0.6)' : 'rgba(60,60,67,0.6)';
+  const ter = dark ? 'rgba(235,235,245,0.3)' : 'rgba(60,60,67,0.3)';
+  const sep = dark ? 'rgba(84,84,88,0.65)' : 'rgba(60,60,67,0.12)';
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center', minHeight: 52,
+      padding: '0 16px', position: 'relative',
+      fontFamily: '-apple-system, system-ui', fontSize: 17,
+      letterSpacing: -0.43,
+    }}>
+      {icon && (
+        <div style={{
+          width: 30, height: 30, borderRadius: 7, background: icon,
+          marginRight: 12, flexShrink: 0,
+        }} />
+      )}
+      <div style={{ flex: 1, color: text }}>{title}</div>
+      {detail && <span style={{ color: sec, marginRight: 6 }}>{detail}</span>}
+      {chevron && (
+        <svg width="8" height="14" viewBox="0 0 8 14" style={{ flexShrink: 0 }}>
+          <path d="M1 1l6 6-6 6" stroke={ter} strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      )}
+      {!isLast && (
+        <div style={{
+          position: 'absolute', bottom: 0, right: 0,
+          left: icon ? 58 : 16, height: 0.5, background: sep,
+        }} />
+      )}
+    </div>
+  );
+}
+
+function IOSList({ header, children, dark = false }) {
+  const hc = dark ? 'rgba(235,235,245,0.6)' : 'rgba(60,60,67,0.6)';
+  const bg = dark ? '#1C1C1E' : '#fff';
+  return (
+    <div>
+      {header && (
+        <div style={{
+          fontFamily: '-apple-system, system-ui', fontSize: 13,
+          color: hc, textTransform: 'uppercase',
+          padding: '8px 36px 6px', letterSpacing: -0.08,
+        }}>{header}</div>
+      )}
+      <div style={{
+        background: bg, borderRadius: 26,
+        margin: '0 16px', overflow: 'hidden',
+      }}>{children}</div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Device frame
+// ─────────────────────────────────────────────────────────────
+function IOSDevice({
+  children, width = 402, height = 874, dark = false,
+  title, keyboard = false,
+}) {
+  return (
+    <div style={{
+      width, height, borderRadius: 48, overflow: 'hidden',
+      position: 'relative', background: dark ? '#000' : '#F2F2F7',
+      boxShadow: '0 40px 80px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.12)',
+      fontFamily: '-apple-system, system-ui, sans-serif',
+      WebkitFontSmoothing: 'antialiased',
+    }}>
+      {/* dynamic island */}
+      <div style={{
+        position: 'absolute', top: 11, left: '50%', transform: 'translateX(-50%)',
+        width: 126, height: 37, borderRadius: 24, background: '#000', zIndex: 50,
+      }} />
+      {/* status bar (absolute) */}
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 }}>
+        <IOSStatusBar dark={dark} />
+      </div>
+      {/* nav + content */}
+      <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+        {title !== undefined && <IOSNavBar title={title} dark={dark} />}
+        <div style={{ flex: 1, overflow: 'auto' }}>{children}</div>
+        {keyboard && <IOSKeyboard dark={dark} />}
+      </div>
+      {/* home indicator — always on top */}
+      <div style={{
+        position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 60,
+        height: 34, display: 'flex', justifyContent: 'center', alignItems: 'flex-end',
+        paddingBottom: 8, pointerEvents: 'none',
+      }}>
+        <div style={{
+          width: 139, height: 5, borderRadius: 100,
+          background: dark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.25)',
+        }} />
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Keyboard — iOS 26 liquid glass
+// ─────────────────────────────────────────────────────────────
+function IOSKeyboard({ dark = false }) {
+  const glyph = dark ? 'rgba(255,255,255,0.7)' : '#595959';
+  const sugg = dark ? 'rgba(255,255,255,0.6)' : '#333';
+  const keyBg = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.85)';
+
+  // special-key icons
+  const icons = {
+    shift: <svg width="19" height="17" viewBox="0 0 19 17"><path d="M9.5 1L1 9.5h4.5V16h8V9.5H18L9.5 1z" fill={glyph}/></svg>,
+    del: <svg width="23" height="17" viewBox="0 0 23 17"><path d="M7 1h13a2 2 0 012 2v11a2 2 0 01-2 2H7l-6-7.5L7 1z" fill="none" stroke={glyph} strokeWidth="1.6" strokeLinejoin="round"/><path d="M10 5l7 7M17 5l-7 7" stroke={glyph} strokeWidth="1.6" strokeLinecap="round"/></svg>,
+    ret: <svg width="20" height="14" viewBox="0 0 20 14"><path d="M18 1v6H4m0 0l4-4M4 7l4 4" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  };
+
+  const key = (content, { w, flex, ret, fs = 25, k } = {}) => (
+    <div key={k} style={{
+      height: 42, borderRadius: 8.5,
+      flex: flex ? 1 : undefined, width: w, minWidth: 0,
+      background: ret ? '#08f' : keyBg,
+      boxShadow: '0 1px 0 rgba(0,0,0,0.075)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      fontFamily: '-apple-system, "SF Compact", system-ui',
+      fontSize: fs, fontWeight: 458, color: ret ? '#fff' : glyph,
+    }}>{content}</div>
+  );
+
+  const row = (keys, pad = 0) => (
+    <div style={{ display: 'flex', gap: 6.5, justifyContent: 'center', padding: `0 ${pad}px` }}>
+      {keys.map(l => key(l, { flex: true, k: l }))}
+    </div>
+  );
+
+  return (
+    <div style={{
+      position: 'relative', zIndex: 15, borderRadius: 27, overflow: 'hidden',
+      padding: '11px 0 2px',
+      display: 'flex', flexDirection: 'column', alignItems: 'center',
+      boxShadow: dark
+        ? '0 -2px 20px rgba(0,0,0,0.09)'
+        : '0 -1px 6px rgba(0,0,0,0.018), 0 -3px 20px rgba(0,0,0,0.012)',
+    }}>
+      {/* liquid glass bg — same recipe as nav pills */}
+      <div style={{
+        position: 'absolute', inset: 0, borderRadius: 27,
+        backdropFilter: 'blur(12px) saturate(180%)',
+        WebkitBackdropFilter: 'blur(12px) saturate(180%)',
+        background: dark ? 'rgba(120,120,128,0.14)' : 'rgba(255,255,255,0.25)',
+      }} />
+      <div style={{
+        position: 'absolute', inset: 0, borderRadius: 27,
+        boxShadow: dark
+          ? 'inset 1.5px 1.5px 1px rgba(255,255,255,0.15)'
+          : 'inset 1.5px 1.5px 1px rgba(255,255,255,0.7), inset -1px -1px 1px rgba(255,255,255,0.4)',
+        border: dark ? '0.5px solid rgba(255,255,255,0.15)' : '0.5px solid rgba(0,0,0,0.06)',
+        pointerEvents: 'none',
+      }} />
+
+      {/* autocorrect bar */}
+      <div style={{
+        display: 'flex', gap: 20, alignItems: 'center',
+        padding: '8px 22px 13px', width: '100%', boxSizing: 'border-box',
+        position: 'relative',
+      }}>
+        {['"The"', 'the', 'to'].map((w, i) => (
+          <React.Fragment key={i}>
+            {i > 0 && <div style={{ width: 1, height: 25, background: '#ccc', opacity: 0.3 }} />}
+            <div style={{
+              flex: 1, textAlign: 'center',
+              fontFamily: '-apple-system, system-ui', fontSize: 17,
+              color: sugg, letterSpacing: -0.43, lineHeight: '22px',
+            }}>{w}</div>
+          </React.Fragment>
+        ))}
+      </div>
+
+      {/* key layout */}
+      <div style={{
+        display: 'flex', flexDirection: 'column', gap: 13,
+        padding: '0 6.5px', width: '100%', boxSizing: 'border-box',
+        position: 'relative',
+      }}>
+        {row(['q','w','e','r','t','y','u','i','o','p'])}
+        {row(['a','s','d','f','g','h','j','k','l'], 20)}
+        <div style={{ display: 'flex', gap: 14.25, alignItems: 'center' }}>
+          {key(icons.shift, { w: 45, k: 'shift' })}
+          <div style={{ display: 'flex', gap: 6.5, flex: 1 }}>
+            {['z','x','c','v','b','n','m'].map(l => key(l, { flex: true, k: l }))}
+          </div>
+          {key(icons.del, { w: 45, k: 'del' })}
+        </div>
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          {key('ABC', { w: 92.25, fs: 18, k: 'abc' })}
+          {key('', { flex: true, k: 'space' })}
+          {key(icons.ret, { w: 92.25, ret: true, k: 'ret' })}
+        </div>
+      </div>
+
+      {/* bottom spacer (emoji+mic area, icons omitted) */}
+      <div style={{ height: 56, width: '100%', position: 'relative' }} />
+    </div>
+  );
+}
+
+Object.assign(window, {
+  IOSDevice, IOSStatusBar, IOSNavBar, IOSGlassPill, IOSList, IOSListRow, IOSKeyboard,
+});
+
+</script>
+
+<div id="root"></div>
+
+<script type="text/babel">
+const ACCENT = 'oklch(55% 0.2 240)';
+const ACCENT_LIGHT = 'oklch(96% 0.04 240)';
+const GREEN = 'oklch(50% 0.15 160)';
+const RED = 'oklch(55% 0.18 25)';
+const AMBER = 'oklch(55% 0.18 50)';
+
+const TABS = [
+  { id: 'home', label: 'Home', icon: (active) => (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill={active ? ACCENT : 'none'} stroke={active ? ACCENT : 'oklch(55% 0.01 220)'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+    </svg>
+  )},
+  { id: 'schedule', label: 'Schedule', icon: (active) => (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={active ? ACCENT : 'oklch(55% 0.01 220)'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+    </svg>
+  )},
+  { id: 'patients', label: 'Patients', icon: (active) => (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={active ? ACCENT : 'oklch(55% 0.01 220)'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+    </svg>
+  )},
+  { id: 'notes', label: 'Notes', icon: (active) => (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={active ? ACCENT : 'oklch(55% 0.01 220)'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+    </svg>
+  )},
+  { id: 'alerts', label: 'Alerts', icon: (active) => (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={active ? ACCENT : 'oklch(55% 0.01 220)'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+    </svg>
+  )},
+];
+
+// ── Home Screen ──────────────────────────────────────────────────────────────
+function HomeScreen({ onNav }) {
+  const today = MOCK_APPOINTMENTS.filter(a => a.date === '2026-04-27');
+  const checkedIn = today.filter(a => a.status === 'Checked In').length;
+  const [greeting] = React.useState(() => {
+    const h = 9; // simulated 9am
+    return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  });
+
+  return (
+    <div style={{ flex: 1, overflowY: 'auto', background: 'oklch(97% 0.005 220)' }}>
+      {/* Header */}
+      <div style={{ background: `linear-gradient(135deg, oklch(22% 0.04 240), oklch(30% 0.06 245))`, padding: '20px 20px 28px', color: '#fff' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <div>
+            <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.65)', marginBottom: 4 }}>{greeting}</div>
+            <div style={{ fontSize: 20, fontWeight: 700 }}>Dr. Kaleb Worku</div>
+            <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.55)', marginTop: 2 }}>Mon, Apr 27 · Addis Main</div>
+          </div>
+          <div style={{ width: 40, height: 40, borderRadius: '50%', background: ACCENT, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 700 }}>KW</div>
+        </div>
+        {/* Quick Stats */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginTop: 20 }}>
+          {[
+            { label: "Today's Appts", value: today.length, color: '#fff' },
+            { label: 'Checked In', value: checkedIn, color: 'oklch(75% 0.15 160)' },
+            { label: 'Pending Notes', value: 3, color: 'oklch(80% 0.12 50)' },
+          ].map((s, i) => (
+            <div key={i} style={{ background: 'rgba(255,255,255,0.1)', borderRadius: 12, padding: '10px 12px', backdropFilter: 'blur(10px)' }}>
+              <div style={{ fontSize: 22, fontWeight: 800, color: s.color }}>{s.value}</div>
+              <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.6)', marginTop: 2, lineHeight: 1.3 }}>{s.label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ padding: '16px 16px 100px' }}>
+        {/* Next Appointment */}
+        <div style={{ marginBottom: 20 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: 'oklch(35% 0.01 240)', marginBottom: 10, letterSpacing: '0.04em', textTransform: 'uppercase' }}>Next Up</div>
+          {(() => {
+            const next = today.find(a => a.status === 'Confirmed');
+            if (!next) return <div style={{ fontSize: 13, color: 'oklch(60% 0.01 220)', textAlign: 'center', padding: 16 }}>No more appointments today</div>;
+            return (
+              <div onClick={() => onNav('schedule')} style={{ background: '#fff', borderRadius: 14, padding: 16, boxShadow: '0 2px 12px rgba(0,0,0,0.07)', cursor: 'pointer', border: `1px solid oklch(92% 0.005 220)` }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                  <div>
+                    <div style={{ fontSize: 16, fontWeight: 700, color: 'oklch(14% 0.015 240)' }}>{next.patient}</div>
+                    <div style={{ fontSize: 13, color: ACCENT, fontWeight: 600, marginTop: 2 }}>{next.type}</div>
+                    <div style={{ fontSize: 12, color: 'oklch(52% 0.01 220)', marginTop: 4 }}>{next.time} · {next.duration} min · {next.room}</div>
+                  </div>
+                  <div style={{ background: ACCENT_LIGHT, borderRadius: 10, padding: '6px 12px', textAlign: 'center' }}>
+                    <div style={{ fontSize: 16, fontWeight: 800, color: ACCENT }}>{next.time}</div>
+                    <div style={{ fontSize: 9, color: ACCENT, fontWeight: 600 }}>TODAY</div>
+                  </div>
+                </div>
+                {next.notes && <div style={{ marginTop: 10, padding: '8px 12px', background: 'oklch(97% 0.005 220)', borderRadius: 8, fontSize: 12, color: 'oklch(40% 0.01 240)' }}>{next.notes}</div>}
+                <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+                  <button onClick={e => { e.stopPropagation(); onNav('schedule'); }} style={{ flex: 1, padding: '9px', borderRadius: 10, border: 'none', background: ACCENT, color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>Check In</button>
+                  <button onClick={e => e.stopPropagation()} style={{ flex: 1, padding: '9px', borderRadius: 10, border: `1px solid oklch(90% 0.005 220)`, background: '#fff', color: 'oklch(35% 0.01 240)', fontSize: 13, cursor: 'pointer' }}>View Chart</button>
+                </div>
+              </div>
+            );
+          })()}
+        </div>
+
+        {/* Today Timeline */}
+        <div style={{ marginBottom: 20 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: 'oklch(35% 0.01 240)', letterSpacing: '0.04em', textTransform: 'uppercase' }}>Today's Schedule</div>
+            <button onClick={() => onNav('schedule')} style={{ background: 'none', border: 'none', fontSize: 12, color: ACCENT, fontWeight: 600, cursor: 'pointer' }}>See all →</button>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {today.slice(0, 4).map((a, i) => {
+              const statusColor = { Confirmed: ACCENT, 'Checked In': GREEN, Cancelled: RED, Scheduled: 'oklch(52% 0.01 220)' };
+              return (
+                <div key={a.id} style={{ background: '#fff', borderRadius: 12, padding: '11px 14px', display: 'flex', alignItems: 'center', gap: 12, boxShadow: '0 1px 6px rgba(0,0,0,0.05)' }}>
+                  <div style={{ width: 3, height: 36, borderRadius: 2, background: statusColor[a.status] || ACCENT, flexShrink: 0 }} />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: 'oklch(14% 0.015 240)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.patient}</div>
+                    <div style={{ fontSize: 11, color: 'oklch(52% 0.01 220)', marginTop: 1 }}>{a.type} · {a.room}</div>
+                  </div>
+                  <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: 'oklch(25% 0.01 240)' }}>{a.time}</div>
+                    <span style={{ fontSize: 10, fontWeight: 600, color: statusColor[a.status] }}>{a.status}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Quick Actions */}
+        <div style={{ marginBottom: 20 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: 'oklch(35% 0.01 240)', marginBottom: 10, letterSpacing: '0.04em', textTransform: 'uppercase' }}>Quick Actions</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
+            {[
+              { label: 'New Patient', icon: '👤', action: () => onNav('patients'), color: ACCENT_LIGHT, textColor: ACCENT },
+              { label: 'Add Note', icon: '📝', action: () => onNav('notes'), color: 'oklch(95% 0.04 160)', textColor: GREEN },
+              { label: 'View Alerts', icon: '🔔', action: () => onNav('alerts'), color: 'oklch(96% 0.04 50)', textColor: AMBER },
+              { label: 'Schedule', icon: '📅', action: () => onNav('schedule'), color: 'oklch(95% 0.04 300)', textColor: 'oklch(50% 0.15 300)' },
+            ].map((qa, i) => (
+              <button key={i} onClick={qa.action} style={{ background: qa.color, borderRadius: 14, padding: '14px 16px', border: 'none', cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 10 }}>
+                <span style={{ fontSize: 20 }}>{qa.icon}</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: qa.textColor }}>{qa.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Schedule Screen ───────────────────────────────────────────────────────────
+function ScheduleScreen() {
+  const [appts, setAppts] = React.useState(MOCK_APPOINTMENTS.filter(a => a.date === '2026-04-27'));
+  const [selected, setSelected] = React.useState(null);
+  const statusColor = { Confirmed: ACCENT, 'Checked In': GREEN, Cancelled: RED, Scheduled: 'oklch(52% 0.01 220)' };
+
+  const checkIn = (id) => { setAppts(prev => prev.map(a => a.id === id ? { ...a, status: 'Checked In' } : a)); setSelected(s => s?.id === id ? { ...s, status: 'Checked In' } : s); };
+
+  return (
+    <div style={{ flex: 1, overflowY: 'auto', background: 'oklch(97% 0.005 220)' }}>
+      <div style={{ background: '#fff', padding: '16px 20px 12px', borderBottom: '1px solid oklch(93% 0.004 220)', position: 'sticky', top: 0, zIndex: 10 }}>
+        <div style={{ fontSize: 18, fontWeight: 800, color: 'oklch(14% 0.015 240)' }}>Schedule</div>
+        <div style={{ fontSize: 12, color: 'oklch(52% 0.01 220)', marginTop: 2 }}>Monday, April 27 · {appts.length} appointments</div>
+        <div style={{ display: 'flex', gap: 8, marginTop: 10, overflowX: 'auto', paddingBottom: 2 }}>
+          {['All', 'Confirmed', 'Checked In', 'Cancelled'].map(s => (
+            <button key={s} style={{ padding: '5px 12px', borderRadius: 20, border: 'none', background: s === 'All' ? ACCENT : 'oklch(94% 0.005 220)', color: s === 'All' ? '#fff' : 'oklch(45% 0.01 220)', fontSize: 11, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0 }}>{s}</button>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ padding: '12px 16px 100px' }}>
+        {appts.map((a, i) => (
+          <div key={a.id} onClick={() => setSelected(selected?.id === a.id ? null : a)} style={{ background: '#fff', borderRadius: 14, padding: 16, marginBottom: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.06)', border: `1.5px solid ${selected?.id === a.id ? ACCENT : 'transparent'}`, cursor: 'pointer', transition: 'border 0.15s' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                <div style={{ width: 40, height: 40, borderRadius: '50%', background: ACCENT, color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  {a.patient.split(' ').map(n=>n[0]).join('').slice(0,2)}
+                </div>
+                <div>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: 'oklch(14% 0.015 240)' }}>{a.patient}</div>
+                  <div style={{ fontSize: 12, color: ACCENT, fontWeight: 600, marginTop: 1 }}>{a.type}</div>
+                  <div style={{ fontSize: 11, color: 'oklch(52% 0.01 220)', marginTop: 1 }}>{a.time} · {a.duration}min · {a.room}</div>
+                </div>
+              </div>
+              <span style={{ fontSize: 10, fontWeight: 700, color: statusColor[a.status], background: `${statusColor[a.status]}18`, padding: '3px 9px', borderRadius: 8, flexShrink: 0 }}>{a.status}</span>
+            </div>
+            {selected?.id === a.id && (
+              <div style={{ marginTop: 14, borderTop: '1px solid oklch(94% 0.004 220)', paddingTop: 12 }}>
+                {a.notes && <div style={{ fontSize: 12, color: 'oklch(40% 0.01 240)', marginBottom: 10, padding: '8px 10px', background: 'oklch(97.5% 0.003 220)', borderRadius: 8 }}>{a.notes}</div>}
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button onClick={e => { e.stopPropagation(); checkIn(a.id); }} disabled={a.status === 'Checked In' || a.status === 'Cancelled'} style={{ flex: 1, padding: '9px', borderRadius: 10, border: 'none', background: a.status === 'Checked In' ? GREEN : ACCENT, color: '#fff', fontSize: 12, fontWeight: 700, cursor: 'pointer', opacity: a.status === 'Cancelled' ? 0.4 : 1 }}>{a.status === 'Checked In' ? '✓ Checked In' : 'Check In'}</button>
+                  <button onClick={e => e.stopPropagation()} style={{ padding: '9px 14px', borderRadius: 10, border: '1px solid oklch(90% 0.005 220)', background: '#fff', color: 'oklch(35% 0.01 240)', fontSize: 12, cursor: 'pointer' }}>Notes</button>
+                  <button onClick={e => { e.stopPropagation(); setAppts(prev => prev.map(ap => ap.id === a.id ? {...ap, status: 'Cancelled'} : ap)); setSelected(null); }} style={{ padding: '9px', borderRadius: 10, border: `1px solid ${RED}30`, background: `${RED}10`, color: RED, fontSize: 12, cursor: 'pointer' }}>✕</button>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Patients Screen ───────────────────────────────────────────────────────────
+function PatientsScreen() {
+  const [search, setSearch] = React.useState('');
+  const [selected, setSelected] = React.useState(null);
+  const filtered = MOCK_PATIENTS.filter(p => p.name.toLowerCase().includes(search.toLowerCase()) || p.phone.includes(search));
+
+  if (selected) {
+    return (
+      <div style={{ flex: 1, overflowY: 'auto', background: 'oklch(97% 0.005 220)' }}>
+        <div style={{ background: '#fff', padding: '16px 20px 12px', borderBottom: '1px solid oklch(93% 0.004 220)', position: 'sticky', top: 0 }}>
+          <button onClick={() => setSelected(null)} style={{ background: 'none', border: 'none', color: ACCENT, fontSize: 14, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+            Patients
+          </button>
+        </div>
+        <div style={{ padding: 16 }}>
+          {/* Patient Header Card */}
+          <div style={{ background: `linear-gradient(135deg, oklch(22% 0.04 240), oklch(30% 0.06 245))`, borderRadius: 18, padding: 20, color: '#fff', marginBottom: 14 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+              <div style={{ width: 52, height: 52, borderRadius: '50%', background: ACCENT, fontSize: 18, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{selected.avatar}</div>
+              <div>
+                <div style={{ fontSize: 18, fontWeight: 800 }}>{selected.name}</div>
+                <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.65)', marginTop: 3 }}>{selected.id} · {selected.bloodType} · {selected.gender}</div>
+              </div>
+            </div>
+            {selected.allergies.length > 0 && (
+              <div style={{ marginTop: 12, background: `${RED}30`, borderRadius: 10, padding: '8px 12px', display: 'flex', gap: 8, alignItems: 'center' }}>
+                <span style={{ fontSize: 14 }}>⚠️</span>
+                <div style={{ fontSize: 12, fontWeight: 600 }}>Allergy: {selected.allergies.join(', ')}</div>
+              </div>
+            )}
+          </div>
+
+          {/* Info Grid */}
+          <div style={{ background: '#fff', borderRadius: 14, overflow: 'hidden', marginBottom: 14, boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
+            {[['Phone', selected.phone], ['Email', selected.email], ['Insurance', selected.insurance], ['DOB', selected.dob], ['Last Visit', selected.lastVisit], ['Balance', selected.balance > 0 ? `${selected.balance.toLocaleString()} ETB` : 'Settled']].map(([k,v], i) => (
+              <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 16px', borderBottom: i < 5 ? '1px solid oklch(95% 0.003 220)' : 'none' }}>
+                <span style={{ fontSize: 13, color: 'oklch(52% 0.01 220)' }}>{k}</span>
+                <span style={{ fontSize: 13, fontWeight: 600, color: k === 'Balance' && selected.balance > 0 ? RED : 'oklch(18% 0.015 240)' }}>{v}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* Conditions */}
+          {selected.conditions.length > 0 && (
+            <div style={{ background: '#fff', borderRadius: 14, padding: 14, marginBottom: 14, boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: 'oklch(35% 0.01 240)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Medical Conditions</div>
+              {selected.conditions.map(c => (
+                <div key={c} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                  <div style={{ width: 6, height: 6, borderRadius: '50%', background: AMBER, flexShrink: 0 }} />
+                  <span style={{ fontSize: 13, color: 'oklch(25% 0.01 240)' }}>{c}</span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Tags */}
+          {selected.tags.length > 0 && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
+              {selected.tags.map(t => <span key={t} style={{ fontSize: 12, background: ACCENT_LIGHT, color: ACCENT, borderRadius: 8, padding: '5px 12px', fontWeight: 600 }}>{t}</span>)}
+            </div>
+          )}
+
+          {/* Action Buttons */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, paddingBottom: 100 }}>
+            {[['Call Patient', ACCENT_LIGHT, ACCENT], ['Send SMS', 'oklch(95% 0.04 160)', GREEN], ['Add Note', 'oklch(95% 0.04 300)', 'oklch(50% 0.15 300)'], ['View X-Rays', 'oklch(96% 0.04 50)', AMBER]].map(([label, bg, color]) => (
+              <button key={label} style={{ padding: '13px 16px', borderRadius: 12, border: 'none', background: bg, color, fontSize: 13, fontWeight: 700, cursor: 'pointer', textAlign: 'left' }}>{label}</button>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', background: 'oklch(97% 0.005 220)', overflow: 'hidden' }}>
+      <div style={{ background: '#fff', padding: '16px 16px 12px', borderBottom: '1px solid oklch(93% 0.004 220)' }}>
+        <div style={{ fontSize: 18, fontWeight: 800, color: 'oklch(14% 0.015 240)', marginBottom: 10 }}>Patients</div>
+        <div style={{ position: 'relative' }}>
+          <svg style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="oklch(60% 0.01 220)" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by name or phone…" style={{ width: '100%', paddingLeft: 36, paddingRight: 12, paddingTop: 10, paddingBottom: 10, borderRadius: 12, border: '1px solid oklch(90% 0.005 220)', fontSize: 14, outline: 'none', background: 'oklch(97.5% 0.004 220)', boxSizing: 'border-box' }} />
+        </div>
+      </div>
+      <div style={{ flex: 1, overflowY: 'auto', padding: '10px 16px 100px' }}>
+        {filtered.map((p) => (
+          <div key={p.id} onClick={() => setSelected(p)} style={{ background: '#fff', borderRadius: 14, padding: '13px 16px', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 12, boxShadow: '0 1px 6px rgba(0,0,0,0.05)', cursor: 'pointer' }}>
+            <div style={{ width: 42, height: 42, borderRadius: '50%', background: ACCENT, color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{p.avatar}</div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: 'oklch(14% 0.015 240)' }}>{p.name}</div>
+              <div style={{ fontSize: 12, color: 'oklch(52% 0.01 220)', marginTop: 1 }}>{p.phone}</div>
+            </div>
+            <div style={{ textAlign: 'right', flexShrink: 0 }}>
+              <div style={{ fontSize: 10, fontWeight: 700, color: p.status === 'Active' ? GREEN : p.status === 'Overdue' ? RED : 'oklch(55% 0.01 220)', background: p.status === 'Active' ? 'oklch(95% 0.05 160)' : p.status === 'Overdue' ? `${RED}15` : 'oklch(94% 0.004 220)', padding: '2px 8px', borderRadius: 6 }}>{p.status}</div>
+              {p.balance > 0 && <div style={{ fontSize: 11, color: RED, fontWeight: 600, marginTop: 3 }}>{p.balance.toLocaleString()} ETB</div>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Notes Screen ──────────────────────────────────────────────────────────────
+function NotesScreen() {
+  const [patient, setPatient] = React.useState(MOCK_PATIENTS[0].name);
+  const [noteType, setNoteType] = React.useState('SOAP');
+  const [saved, setSaved] = React.useState(false);
+  const [soap, setSoap] = React.useState({ S: '', O: '', A: '', P: '' });
+  const [quickNote, setQuickNote] = React.useState('');
+  const [recording, setRecording] = React.useState(false);
+  const [notes, setNotes] = React.useState([
+    { id: 1, patient: 'Sofia Andersen', type: 'SOAP', date: '2026-04-10', preview: 'Patient reports mild discomfort after last wire change...', doctor: 'Dr. Kaleb Worku' },
+    { id: 2, patient: 'Dawit Bekele', type: 'Quick', date: '2026-04-15', preview: 'Post-op healing looks excellent. No signs of infection.', doctor: 'Dr. Sara Mekonen' },
+  ]);
+
+  const saveNote = () => {
+    const note = { id: notes.length + 1, patient, type: noteType, date: '2026-04-27', preview: noteType === 'SOAP' ? soap.S || 'SOAP note' : quickNote, doctor: 'Dr. Kaleb Worku' };
+    setNotes(prev => [note, ...prev]);
+    setSaved(true);
+    setSoap({ S: '', O: '', A: '', P: '' }); setQuickNote('');
+    setTimeout(() => setSaved(false), 2000);
+  };
+
+  return (
+    <div style={{ flex: 1, overflowY: 'auto', background: 'oklch(97% 0.005 220)' }}>
+      <div style={{ background: '#fff', padding: '16px 20px 12px', borderBottom: '1px solid oklch(93% 0.004 220)', position: 'sticky', top: 0, zIndex: 10 }}>
+        <div style={{ fontSize: 18, fontWeight: 800, color: 'oklch(14% 0.015 240)' }}>Progress Notes</div>
+        <div style={{ fontSize: 12, color: 'oklch(52% 0.01 220)', marginTop: 2 }}>Add clinical notes for your patients</div>
+      </div>
+
+      <div style={{ padding: '14px 16px 100px' }}>
+        {/* New Note Card */}
+        <div style={{ background: '#fff', borderRadius: 16, padding: 16, boxShadow: '0 1px 8px rgba(0,0,0,0.07)', marginBottom: 16 }}>
+          <div style={{ fontSize: 14, fontWeight: 700, color: 'oklch(14% 0.015 240)', marginBottom: 12 }}>New Note</div>
+
+          {/* Patient selector */}
+          <div style={{ marginBottom: 12 }}>
+            <label style={{ fontSize: 11, fontWeight: 700, color: 'oklch(45% 0.01 220)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: 4 }}>Patient</label>
+            <select value={patient} onChange={e => setPatient(e.target.value)} style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid oklch(90% 0.005 220)', fontSize: 14, outline: 'none', background: '#fff', fontFamily: 'inherit' }}>
+              {MOCK_PATIENTS.map(p => <option key={p.id}>{p.name}</option>)}
+            </select>
+          </div>
+
+          {/* Note type */}
+          <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
+            {['SOAP', 'Quick', 'Procedure'].map(t => (
+              <button key={t} onClick={() => setNoteType(t)} style={{ flex: 1, padding: '8px', borderRadius: 10, border: `1.5px solid ${noteType === t ? ACCENT : 'oklch(90% 0.005 220)'}`, background: noteType === t ? ACCENT_LIGHT : '#fff', color: noteType === t ? ACCENT : 'oklch(45% 0.01 220)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>{t}</button>
+            ))}
+          </div>
+
+          {noteType === 'SOAP' ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {[['S','Subjective','What the patient reports...'],['O','Objective','Clinical findings...'],['A','Assessment','Diagnosis/evaluation...'],['P','Plan','Treatment planned...']].map(([k, label, ph]) => (
+                <div key={k}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                    <div style={{ width: 20, height: 20, borderRadius: 5, background: ACCENT, color: '#fff', fontSize: 10, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{k}</div>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: 'oklch(45% 0.01 220)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</span>
+                  </div>
+                  <textarea value={soap[k]} onChange={e => setSoap(s => ({...s, [k]: e.target.value}))} placeholder={ph} rows={2} style={{ width: '100%', padding: '9px 12px', borderRadius: 10, border: '1px solid oklch(90% 0.005 220)', fontSize: 13, outline: 'none', resize: 'none', boxSizing: 'border-box', fontFamily: 'inherit', background: 'oklch(98.5% 0.003 220)' }} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <textarea value={quickNote} onChange={e => setQuickNote(e.target.value)} placeholder="Type your note here..." rows={4} style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid oklch(90% 0.005 220)', fontSize: 14, outline: 'none', resize: 'none', boxSizing: 'border-box', fontFamily: 'inherit', background: 'oklch(98.5% 0.003 220)' }} />
+          )}
+
+          {/* Voice + Save */}
+          <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
+            <button onClick={() => setRecording(r => !r)} style={{ padding: '10px 14px', borderRadius: 10, border: `1.5px solid ${recording ? RED : 'oklch(90% 0.005 220)'}`, background: recording ? `${RED}10` : '#fff', color: recording ? RED : 'oklch(45% 0.01 220)', fontSize: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600 }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              {recording ? 'Stop' : 'Voice'}
+            </button>
+            <button onClick={saveNote} style={{ flex: 1, padding: '10px', borderRadius: 10, border: 'none', background: saved ? GREEN : ACCENT, color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer', transition: 'background 0.3s' }}>{saved ? '✓ Saved!' : 'Save Note'}</button>
+          </div>
+          {recording && <div style={{ marginTop: 8, fontSize: 12, color: RED, fontWeight: 600, textAlign: 'center', animation: 'pulse 1s infinite' }}>● Recording voice note...</div>}
+        </div>
+
+        {/* Recent Notes */}
+        <div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: 'oklch(35% 0.01 240)', marginBottom: 10, letterSpacing: '0.04em', textTransform: 'uppercase' }}>Recent Notes</div>
+          {notes.map(n => (
+            <div key={n.id} style={{ background: '#fff', borderRadius: 12, padding: '13px 15px', marginBottom: 8, boxShadow: '0 1px 5px rgba(0,0,0,0.05)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+                <span style={{ fontSize: 13, fontWeight: 700, color: 'oklch(14% 0.015 240)' }}>{n.patient}</span>
+                <span style={{ fontSize: 10, background: ACCENT_LIGHT, color: ACCENT, borderRadius: 6, padding: '2px 7px', fontWeight: 600 }}>{n.type}</span>
+              </div>
+              <div style={{ fontSize: 12, color: 'oklch(45% 0.01 240)', lineHeight: 1.4, marginBottom: 4 }}>{n.preview}</div>
+              <div style={{ fontSize: 11, color: 'oklch(60% 0.01 220)' }}>{n.date} · {n.doctor}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Alerts Screen ─────────────────────────────────────────────────────────────
+function AlertsScreen() {
+  const [alerts, setAlerts] = React.useState([
+    { id: 1, type: 'urgent', icon: '⚠️', title: 'Low Stock: Articaine 4%', body: 'Only 3 units remaining. Minimum is 20.', time: '10 min ago', read: false, color: RED },
+    { id: 2, type: 'appointment', icon: '📅', title: 'Patient Arrived', body: 'Mekdes Alemu has checked in for her 11:00 AM appointment.', time: '23 min ago', read: false, color: ACCENT },
+    { id: 3, type: 'billing', icon: '💳', title: 'Payment Received', body: 'Liya Tadesse paid 4,500 ETB via Telebirr.', time: '1 hr ago', read: true, color: GREEN },
+    { id: 4, type: 'urgent', icon: '⚠️', title: 'Low Stock: Ortho Brackets', body: 'Only 2 kits remaining. Minimum is 5.', time: '2 hrs ago', read: true, color: AMBER },
+    { id: 5, type: 'system', icon: '🔔', title: 'Schedule Update', body: 'Hana Girma cancelled her 11:00 AM appointment.', time: '3 hrs ago', read: true, color: 'oklch(52% 0.01 220)' },
+    { id: 6, type: 'billing', icon: '💳', title: 'Overdue Invoice', body: 'Hana Girma has an overdue balance of 3,500 ETB (14 days).', time: '5 hrs ago', read: true, color: RED },
+  ]);
+  const markRead = (id) => setAlerts(prev => prev.map(a => a.id === id ? {...a, read: true} : a));
+  const unread = alerts.filter(a => !a.read).length;
+
+  return (
+    <div style={{ flex: 1, overflowY: 'auto', background: 'oklch(97% 0.005 220)' }}>
+      <div style={{ background: '#fff', padding: '16px 20px 12px', borderBottom: '1px solid oklch(93% 0.004 220)', position: 'sticky', top: 0, zIndex: 10 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div>
+            <div style={{ fontSize: 18, fontWeight: 800, color: 'oklch(14% 0.015 240)' }}>Alerts</div>
+            <div style={{ fontSize: 12, color: 'oklch(52% 0.01 220)', marginTop: 1 }}>{unread} unread notification{unread !== 1 ? 's' : ''}</div>
+          </div>
+          <button onClick={() => setAlerts(prev => prev.map(a => ({...a, read: true})))} style={{ background: 'none', border: 'none', fontSize: 12, color: ACCENT, fontWeight: 600, cursor: 'pointer' }}>Mark all read</button>
+        </div>
+      </div>
+
+      <div style={{ padding: '10px 16px 100px' }}>
+        {alerts.map(a => (
+          <div key={a.id} onClick={() => markRead(a.id)} style={{ background: a.read ? '#fff' : `${a.color}08`, borderRadius: 14, padding: '13px 15px', marginBottom: 8, border: `1.5px solid ${a.read ? 'oklch(93% 0.004 220)' : `${a.color}30`}`, cursor: 'pointer', transition: 'all 0.2s' }}>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+              <div style={{ width: 36, height: 36, borderRadius: 10, background: `${a.color}18`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0 }}>{a.icon}</div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 3 }}>
+                  <div style={{ fontSize: 13, fontWeight: a.read ? 600 : 700, color: 'oklch(14% 0.015 240)', flex: 1 }}>{a.title}</div>
+                  {!a.read && <div style={{ width: 8, height: 8, borderRadius: '50%', background: a.color, flexShrink: 0, marginLeft: 8, marginTop: 3 }} />}
+                </div>
+                <div style={{ fontSize: 12, color: 'oklch(45% 0.01 240)', lineHeight: 1.4, marginBottom: 4 }}>{a.body}</div>
+                <div style={{ fontSize: 11, color: 'oklch(62% 0.01 220)' }}>{a.time}</div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Bottom Tab Bar ─────────────────────────────────────────────────────────────
+function TabBar({ active, onNav }) {
+  return (
+    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'rgba(255,255,255,0.96)', backdropFilter: 'blur(20px)', borderTop: '1px solid oklch(93% 0.004 220)', display: 'flex', paddingBottom: 20, zIndex: 50 }}>
+      {TABS.map(tab => {
+        const isActive = active === tab.id;
+        return (
+          <button key={tab.id} onClick={() => onNav(tab.id)} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '10px 0 4px', border: 'none', background: 'none', cursor: 'pointer', gap: 3 }}>
+            {tab.icon(isActive)}
+            <span style={{ fontSize: 10, fontWeight: isActive ? 700 : 500, color: isActive ? ACCENT : 'oklch(55% 0.01 220)' }}>{tab.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// ── Root App ──────────────────────────────────────────────────────────────────
+function MobileApp() {
+  const [tab, setTab] = React.useState('home');
+
+  const renderScreen = () => {
+    switch (tab) {
+      case 'home':     return <HomeScreen onNav={setTab} />;
+      case 'schedule': return <ScheduleScreen />;
+      case 'patients': return <PatientsScreen />;
+      case 'notes':    return <NotesScreen />;
+      case 'alerts':   return <AlertsScreen />;
+      default:         return <HomeScreen onNav={setTab} />;
+    }
+  };
+
+  return (
+    <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+      {renderScreen()}
+      <TabBar active={tab} onNav={setTab} />
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, gap: 48, background: 'oklch(14% 0.02 240)', flexWrap: 'wrap' }}>
+      {/* App label */}
+      <div style={{ position: 'absolute', top: 24, left: 0, right: 0, textAlign: 'center' }}>
+        <div style={{ fontSize: 20, fontWeight: 800, color: '#fff', letterSpacing: '-0.3px' }}>DentalLab</div>
+        <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)', marginTop: 2 }}>Companion Mobile App · iOS</div>
+      </div>
+      <div style={{ marginTop: 60 }}>
+        <IOSDevice dark={false} width={390} height={844}>
+          <MobileApp />
+        </IOSDevice>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
